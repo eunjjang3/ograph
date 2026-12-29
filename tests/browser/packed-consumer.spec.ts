@@ -207,7 +207,10 @@ test.beforeEach(async ({ page }) => {
   unexpectedBrowserErrors.set(page, errors);
   page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
   page.on('console', message => {
-    if (message.type() === 'error') {
+    if (
+      message.type() === 'error' ||
+      (message.type() === 'warning' && message.text().includes('destroyed while still bound to a shader'))
+    ) {
       errors.push(`console: ${message.text()}`);
     }
   });
@@ -240,6 +243,10 @@ test('uses the packaged Pixi/Worker runtime by default without public API opt-in
   await expect.poll(async () => (await readRuntimeProbe(page)).webglAttempts).toBeGreaterThan(0);
   await expect.poll(async () => (await readRuntimeProbe(page)).workerAttempts).toBeGreaterThan(0);
   await expect(page.locator('canvas')).toHaveCount(1);
+
+  // Unmount after a draw so Pixi has bound the node textures to its particle shader.
+  await page.getByTestId('toggle-mount').click();
+  await expect(page.locator('canvas')).toHaveCount(0);
 });
 
 test('falls back to one Canvas 2D graph when WebGL initialization is unavailable', async ({ page }) => {
