@@ -233,6 +233,8 @@ export function GraphDebugHarness() {
         setSelectedDebugBgId={graphPreset.setSelectedDebugBgId}
         activeDebugPreset={graphPreset.activeDebugPreset}
         labelDensity={graphPreset.labelDensity}
+        adaptiveLinks={graphPreset.adaptiveLinks}
+        setAdaptiveLinks={graphPreset.setAdaptiveLinks}
         setLabelDensity={graphPreset.setLabelDensity}
         nodeSizeScale={graphPreset.nodeSizeScale}
         setNodeSizeScale={graphPreset.setNodeSizeScale}

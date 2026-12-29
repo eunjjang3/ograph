@@ -88,3 +88,39 @@ test('resizing refits the preview while preserving the chosen motion', async ({ 
     await expect(page.getByRole('button', { name: 'Calm', exact: true })).toHaveAttribute('aria-pressed', 'true');
   }
 });
+
+for (const renderer of ['Pixi WebGL', 'Canvas 2D']) {
+  test(`adaptive links simplify and restore a dense graph without replacing its Worker (${renderer})`, async ({ page }) => {
+    const workers: string[] = [];
+    page.on('worker', worker => workers.push(worker.url()));
+    await page.goto('./#debug');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    const telemetry = page.getByTestId('runtime-performance-telemetry');
+    const drawn = telemetry.getByText(/^Viewport Links:/).locator('span');
+    const simulated = telemetry.getByText(/^Links \(Simulated\):/).locator('span');
+
+    await button(renderer).click();
+    await button('2500').click();
+    await expect(telemetry).toContainText(renderer === 'Pixi WebGL' ? 'Renderer: pixi' : 'Renderer: canvas2d');
+    await expect(button('Adaptive links')).toHaveAttribute('aria-pressed', 'true');
+    await button('All links').click();
+    await expect(telemetry.getByText(/^Materialized Links:/)).toContainText('4375');
+    await page.locator('canvas').hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(page.getByTestId('debug-frame-telemetry')).toContainText('0.02x');
+    await expect(drawn).toHaveText('4375');
+    const workerCount = workers.length;
+    expect(workerCount).toBeGreaterThan(0);
+
+    await button('Adaptive links').click();
+    await expect.poll(async () => {
+      const count = Number(await drawn.textContent());
+      return count > 0 && count < 4375;
+    }).toBe(true);
+    await expect(simulated).toHaveText('4375');
+    await button('All links').click();
+    await expect(drawn).toHaveText('4375');
+    await expect(simulated).toHaveText('4375');
+    expect(workers).toHaveLength(workerCount);
+  });
+}

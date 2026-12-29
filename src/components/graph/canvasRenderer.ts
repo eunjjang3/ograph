@@ -261,20 +261,21 @@ function resolveLensLinkAlpha(
 
 function drawLinks(
   ctx: CanvasRenderingContext2D,
-  links: GraphLink[],
+  links: readonly GraphLink[],
   viewport: Viewport,
   theme: GraphTheme,
   preset: GraphPreset,
   focus: FocusRenderState,
   bounds: WorldBounds,
-  lensVisibilityByNodeId?: Map<string, number>
+  lensVisibilityByNodeId?: Map<string, number>,
+  linkAlpha?: ReadonlyMap<GraphLink, number>
 ) {
+  let paintedLinks = 0;
   const baseBatches = new Map<string, { color: string; alpha: number; lineWidth: number; lines: Line[] }>();
   const overlayBatches = new Map<string, { color: string; alpha: number; lineWidth: number; lines: Line[] }>();
   const lineWidth = 1.1 / Math.max(0.6, Math.min(viewport.scale, 2.0));
 
-  for (let i = 0; i < links.length; i++) {
-    const link = links[i];
+  for (const link of links) {
     const sourceNode = typeof link.source === 'object' ? (link.source as GraphNode) : null;
     const targetNode = typeof link.target === 'object' ? (link.target as GraphNode) : null;
 
@@ -282,8 +283,9 @@ function drawLinks(
 
     const sourceId = sourceNode.id;
     const targetId = targetNode.id;
-    const lensAlpha = resolveLensLinkAlpha(sourceId, targetId, lensVisibilityByNodeId);
+    const lensAlpha = (linkAlpha?.get(link) ?? 1) * resolveLensLinkAlpha(sourceId, targetId, lensVisibilityByNodeId);
     if (lensAlpha <= 0.001) continue;
+    paintedLinks += 1;
 
     let baseLinkColor = theme.linkColor;
     let baseLinkAlpha = 1.0;
@@ -320,6 +322,7 @@ function drawLinks(
 
   flushLineBatches(ctx, baseBatches);
   flushLineBatches(ctx, overlayBatches);
+  return paintedLinks;
 }
 
 function isNodeInBounds(node: GraphNode, bounds: WorldBounds, radius: number): boolean {
@@ -567,7 +570,7 @@ export function drawGraph(
   width: number,
   height: number,
   nodes: GraphNode[],
-  links: GraphLink[],
+  links: readonly GraphLink[],
   viewport: Viewport,
   theme: GraphTheme,
   preset: GraphPreset,
@@ -579,7 +582,8 @@ export function drawGraph(
   labelVisibilityByNodeId?: Map<string, number>,
   lensVisibilityByNodeId?: Map<string, number>,
   spatialIndex?: GraphSpatialIndex,
-  labelRenderBudget?: number
+  labelRenderBudget?: number,
+  linkAlpha?: ReadonlyMap<GraphLink, number>
 ) {
   ctx.fillStyle = theme.backgroundColor;
   ctx.fillRect(0, 0, width, height);
@@ -602,7 +606,7 @@ export function drawGraph(
     ? undefined
     : new Map(nodes.map((node, index) => [node.id, index]));
 
-  drawLinks(ctx, links, viewport, theme, preset, focus, bounds, lensVisibilityByNodeId);
+  const paintedLinks = drawLinks(ctx, links, viewport, theme, preset, focus, bounds, lensVisibilityByNodeId, linkAlpha);
   occludeLinksBehindNodes(
     ctx,
     visibleNodes,
@@ -627,4 +631,5 @@ export function drawGraph(
   );
 
   ctx.restore();
+  return paintedLinks;
 }

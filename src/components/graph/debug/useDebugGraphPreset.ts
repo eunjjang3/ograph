@@ -6,6 +6,7 @@ import { debugPresets, type DebugPresetConfig } from './mockGraphPresets';
 export function useDebugGraphPreset(localDepth: number) {
   const [selectedDebugBgId, setSelectedDebugBgId] = useState<string>('default-dark');
   const [labelDensity, setLabelDensity] = useState<number>(0.65);
+  const [adaptiveLinks, setAdaptiveLinks] = useState(true);
   const [nodeSizeScale, setNodeSizeScale] = useState<number>(1.0);
   const [linkOverride, setLinkDistance] = useState<number | undefined>();
   const [chargeOverride, setChargeStrength] = useState<number | undefined>();
@@ -38,6 +39,7 @@ export function useDebugGraphPreset(localDepth: number) {
       chargeStrength,
       collisionRadius,
       labelDensity,
+      adaptiveLinks,
       hoverDimming: Math.min(0.95, dimmingStrength * 1.5),
       selectionDimming: dimmingStrength,
       localGraphDepthBehavior: localDepth,
@@ -45,7 +47,7 @@ export function useDebugGraphPreset(localDepth: number) {
       physicsPreset,
       velocityDecay
     };
-  }, [activeDebugPreset, labelDensity, nodeSizeScale, linkDistance, chargeStrength, collisionRadius, velocityDecay, physicsPreset, dimmingStrength, localDepth]);
+  }, [activeDebugPreset, labelDensity, adaptiveLinks, nodeSizeScale, linkDistance, chargeStrength, collisionRadius, velocityDecay, physicsPreset, dimmingStrength, localDepth]);
 
   const finalTheme = useMemo<Partial<GraphTheme>>(() => {
     return activeDebugPreset.theme;
@@ -58,6 +60,8 @@ export function useDebugGraphPreset(localDepth: number) {
     activeDebugPreset,
     labelDensity,
     setLabelDensity,
+    adaptiveLinks,
+    setAdaptiveLinks,
     nodeSizeScale,
     setNodeSizeScale,
     linkDistance,

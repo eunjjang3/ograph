@@ -205,6 +205,11 @@ export interface GraphPreset {
   /** Label reveal density from `0` to `1`; higher values reveal labels earlier. */
   labelDensity: number;
   /**
+   * Simplify graphs with more than 2,000 links at low zoom while keeping each component connected.
+   * Focus reveals incident links. Scale 0.65 restores all links. Defaults to false.
+   */
+  adaptiveLinks?: boolean;
+  /**
    * Optional caps for labels painted per frame. Invalid values disable the
    * corresponding cap, and omitted interaction caps fall back to `maxLabels`.
    */

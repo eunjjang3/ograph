@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { GraphLink, GraphNode, GraphPreset, GraphTheme } from './types';
 import { resolveLabelVisibilityTarget, type Viewport } from './graphMath';
+import { selectDetailedLinks } from './linkDetail';
 import { resolveLabelRenderBudget } from './canvasRenderer';
 import { getFocusedNeighborSet } from './graphIndexes';
 import { buildSpatialIndex, type GraphSpatialIndex } from './spatialIndex';
@@ -409,6 +410,10 @@ export function useGraphRenderLoop({
               dpr,
               nodes: renderNodes,
               links: renderLinks,
+              linkDetail: selectDetailedLinks(
+                renderLinks, preset.adaptiveLinks, viewportRef.current.scale,
+                renderSelectedId, renderHoveredId, rootNodeId
+              ),
               viewport: viewportRef.current,
               theme,
               preset,

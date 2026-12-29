@@ -327,6 +327,7 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
 
     this.nodeViews.clear();
     this.linkViews.clear();
+    this.adaptiveViews = null;
     this.labelViews.clear();
     this.nodeById.clear();
     this.linkLayer.removeParticles();
@@ -633,6 +634,39 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
     return visibleCount;
   }
 
+  private adaptiveViews: {
+    links: readonly GraphLink[];
+    materialized: number;
+    views: Map<GraphLink, Particle>;
+  } | null = null;
+
+  // Keep materialized views available for zoom and focus. Only submit the
+  // selected particles to Pixi, reusing the list while nodes move.
+  private getLinkViews(frame: GraphRenderFrame) {
+    const { links } = frame.linkDetail;
+    if (links === frame.links) {
+      if (this.adaptiveViews) {
+        this.adaptiveViews = null;
+        this.linkLayer.particleChildren = [...this.linkViews.values()];
+        this.linkLayer.update();
+      }
+      return this.linkViews;
+    }
+
+    const cached = this.adaptiveViews;
+    if (cached?.links === links && cached.materialized === this.linkViews.size) return cached.views;
+
+    const views = new Map<GraphLink, Particle>();
+    for (const link of links) {
+      const particle = this.linkViews.get(link);
+      if (particle) views.set(link, particle);
+    }
+    this.adaptiveViews = { links, materialized: this.linkViews.size, views };
+    this.linkLayer.particleChildren = [...views.values()];
+    this.linkLayer.update();
+    return views;
+  }
+
   private updateLinkViews(frame: GraphRenderFrame, allNodesInViewport: boolean) {
     const focusId = frame.hoveredNodeId || frame.selectedNodeId;
     const hasFocus = !!focusId;
@@ -642,7 +676,7 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
     const lineWidth = 1.1 / Math.max(0.6, Math.min(frame.viewport.scale, 2));
     let visibleCount = 0;
 
-    for (const [link, particle] of this.linkViews) {
+    for (const [link, particle] of this.getLinkViews(frame)) {
       const source = typeof link.source === 'object' ? link.source : null;
       const target = typeof link.target === 'object' ? link.target : null;
       if (!source || !target || (!allNodesInViewport && !isLinkInBounds(link, bounds))) {
@@ -652,6 +686,7 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
 
       const sourceId = source.id;
       const targetId = target.id;
+      const detailAlpha = frame.linkDetail.alpha?.get(link) ?? 1;
       const lensAlpha = resolveLensLinkAlpha(sourceId, targetId, frame);
       if (lensAlpha <= ALPHA_EPSILON) {
         particle.alpha = 0;
@@ -700,7 +735,7 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
         : baseColor.tint;
       particle.alpha = (
         overlayColor ? mixAlpha(baseColor, overlayColor, focusProgress) : baseColor.alpha
-      ) * alphaScale * lensAlpha;
+      ) * alphaScale * lensAlpha * detailAlpha;
       visibleCount += 1;
     }
 
