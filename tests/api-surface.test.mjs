@@ -102,6 +102,7 @@ test('built declarations preserve consumer metadata through GraphView callbacks'
   assert.match(graphViewEntry, /setCameraFollowNodeId: \(nodeId: string \| null\) => void;/);
   assert.match(typeEntry, /cameraFocusNodeId\?: string \| null;/);
   assert.match(typeEntry, /cameraFocusOptions\?: GraphCameraFocusOptions;/);
+  assert.match(typeEntry, /adaptiveLinks\?: boolean;/);
   assert.match(typeEntry, /labelRenderBudget\?: \{/);
   assert.match(typeEntry, /maxLabels\?: number;/);
   assert.match(typeEntry, /maxLabelsDuringInteraction\?: number;/);

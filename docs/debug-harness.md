@@ -87,7 +87,8 @@ The generator is deterministic for the same node count, average links value, and
 
 | Control | Effect |
 | --- | --- |
-| `global` | Renders the complete generated graph. |
+| `Link detail` | Toggle `All links` and `Adaptive links` without restarting physics. Adaptive mode starts enabled in the lab. Above 2,000 links it preserves connectivity, restores links on focus and shows every link at scale `0.65` or higher. Compare `Viewport Links` with `Links (Simulated)`. |
+| `global` | Uses the complete generated graph. |
 | `local` | Applies a breadth-first focus lens around the root node while retaining one hidden physics halo ring. |
 | `Local Depth BFS Level` | Chooses local traversal depth from `1` to `4`. |
 | `Focus Anchor Core` | Selects the local root node. |

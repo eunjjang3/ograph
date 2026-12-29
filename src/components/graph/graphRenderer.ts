@@ -2,6 +2,7 @@ import type { GraphLink, GraphNode, GraphPreset, GraphTheme } from './types';
 import type { Viewport } from './graphMath';
 import type { GraphRendererFrameProfile, GraphRendererMode } from './graphRuntime';
 import type { GraphSpatialIndex } from './spatialIndex';
+import type { LinkSelection } from './linkDetail';
 import { drawGraph } from './canvasRenderer';
 
 declare const __OGRAPH_DEBUG_RUNTIME__: boolean;
@@ -22,6 +23,7 @@ export interface GraphRenderFrame {
   dpr: number;
   nodes: GraphNode[];
   links: GraphLink[];
+  linkDetail: LinkSelection;
   viewport: Viewport;
   theme: GraphTheme;
   preset: GraphPreset;
@@ -70,14 +72,15 @@ class CanvasGraphRendererBackend implements GraphRendererBackend {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
+    let paintedLinks = 0;
     try {
       ctx.scale(frame.dpr, frame.dpr);
-      drawGraph(
+      paintedLinks = drawGraph(
         ctx,
         frame.width,
         frame.height,
         frame.nodes,
-        frame.links,
+        frame.linkDetail.links,
         frame.viewport,
         frame.theme,
         frame.preset,
@@ -89,7 +92,8 @@ class CanvasGraphRendererBackend implements GraphRendererBackend {
         frame.labelVisibilityByNodeId,
         frame.lensVisibilityByNodeId,
         frame.spatialIndex,
-        frame.labelRenderBudget
+        frame.labelRenderBudget,
+        frame.linkDetail.alpha
       );
     } finally {
       ctx.restore();
@@ -101,7 +105,7 @@ class CanvasGraphRendererBackend implements GraphRendererBackend {
         materializedLinks: frame.links.length,
         materializedLabels: frame.labelVisibilityByNodeId.size,
         visibleNodes: frame.nodes.length,
-        visibleLinks: frame.links.length,
+        visibleLinks: paintedLinks,
         visibleLabels: frame.labelVisibilityByNodeId.size
       };
     }

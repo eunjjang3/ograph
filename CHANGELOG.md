@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 - Release shader bindings before destroying node textures when a graph unmounts.
   This prevents a teardown warning with PixiJS 8.24.0.
 
+### Added
+
+- Enable `preset={{ adaptiveLinks: true }}` to simplify dense graphs when zoomed
+  out. Canvas and WebGL keep components connected and reveal links on zoom or
+  focus. Existing calls, default rendering and physics remain unchanged.
+
 ## 0.4.1 - 2026-11-28
 
 Backward-compatible under the project's [pre-1.0 versioning policy](CONTRIBUTING.md#versioning-policy).

@@ -43,6 +43,8 @@ interface DebugControlPanelProps {
   setSelectedDebugBgId: Dispatch<SetStateAction<string>>;
   activeDebugPreset: DebugPresetConfig;
   labelDensity: number;
+  adaptiveLinks: boolean;
+  setAdaptiveLinks: Dispatch<SetStateAction<boolean>>;
   setLabelDensity: Dispatch<SetStateAction<number>>;
   nodeSizeScale: number;
   setNodeSizeScale: Dispatch<SetStateAction<number>>;
@@ -100,6 +102,8 @@ export function DebugControlPanel({
   setSelectedDebugBgId,
   activeDebugPreset,
   labelDensity,
+  adaptiveLinks,
+  setAdaptiveLinks,
   setLabelDensity,
   nodeSizeScale,
   setNodeSizeScale,
@@ -258,6 +262,21 @@ export function DebugControlPanel({
             2. Interactive Scopes
           </h2>
           <div className="p-4 bg-[#181820] border border-gray-800 rounded-xl space-y-4">
+            <div className="space-y-2">
+              <div className="text-[11px] font-semibold text-gray-300 uppercase">Link detail</div>
+              <div className="grid grid-cols-2 gap-2">
+                {[false, true].map(enabled => (
+                  <button key={String(enabled)} aria-pressed={adaptiveLinks === enabled}
+                    onClick={() => setAdaptiveLinks(enabled)}
+                    className={`py-2 rounded-lg text-xs border ${adaptiveLinks === enabled
+                      ? 'bg-violet-600/20 text-violet-300 border-violet-500/80'
+                      : 'text-gray-400 border-gray-800'}`}>
+                    {enabled ? 'Adaptive links' : 'All links'}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] text-gray-400">Keep the network connected and hubs recognizable. Zoom in or focus a node to reveal its links. Applies above 2,000 links.</p>
+            </div>
             <div>
               <label className="text-[11px] font-semibold text-gray-300 block mb-2 uppercase">
                 Render Constraint Mode

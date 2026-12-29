@@ -531,6 +531,7 @@ interface GraphPreset {
   chargeStrength?: number;
   collisionRadius?: number;
   labelDensity: number;
+  adaptiveLinks?: boolean;
   labelRenderBudget?: {
     maxLabels?: number;
     maxLabelsDuringInteraction?: number;
@@ -552,6 +553,7 @@ interface GraphPreset {
 | `chargeStrength` | d3-force many-body strength. Negative values repel nodes. |
 | `collisionRadius` | Uniform physical radius in the new profiles. In `legacy`, padding added to the radius derived from `nodeRadius`, `size`, and `degree`. `nodeSizeScale` never affects physics. |
 | `labelDensity` | `0` to `1` density control. Higher values show more labels earlier. Non-focused labels use this as the center of a soft zoom/degree reveal band, producing target opacity values from `0` to `1` instead of a hard show/hide cutoff. |
+| `adaptiveLinks` | Set `preset={{ adaptiveLinks: true }}` to simplify graphs with more than 2,000 links at low zoom. Defaults to `false`. Canvas and WebGL keep each component connected and retain at least four links for nodes with degree 8 or higher. Selecting, hovering or setting a root reveals its links. Zooming in restores all links by scale `0.65`. Trees and stars keep all their links. Physics is unchanged. |
 | `labelRenderBudget` | Optional per-frame label caps. `maxLabels` applies to settled frames; `maxLabelsDuringInteraction` applies during pan, drag, pinch, viewport animation, active simulation, and focus/lens/label transitions. The interaction cap falls back to `maxLabels` when omitted. Invalid or negative values disable that cap. Hovered, selected, and root labels remain visible even when they exceed the cap; focused neighbors rank ahead of ordinary labels while still counting toward it. |
 | `hoverDimming` | Opacity multiplier for unrelated nodes/links during hover focus. The transition is eased in the canvas render loop; hover highlights fade as an overlay when hover clears. |
 | `selectionDimming` | Opacity multiplier for unrelated nodes/links during selected focus. The transition is eased in the canvas render loop; selection highlights use the same overlay fade when selection clears. |
