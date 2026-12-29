@@ -927,11 +927,12 @@ class PixiGraphRendererBackend implements GraphRendererBackend {
     const app = this.app;
     this.app = null;
     this.clearTopology();
+    // Release the particle shader's bindings before destroying its node textures.
+    app?.destroy(false, { children: true, context: true });
     this.nodeFillTexture?.destroy(true);
     this.nodeBorderTexture?.destroy(true);
     this.nodeFillTexture = null;
     this.nodeBorderTexture = null;
-    app?.destroy(false, { children: true, context: true });
   }
 }
 
